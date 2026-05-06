@@ -1,0 +1,21 @@
+data:
+  text_grid_folder : "data/ru-fr_interference/ru-fr_interference/2/wav_et_textgrids/FRcorp_textgrids_only"
+  data_prep_output_path : "data/data_prep_out/output.csv"
+  feature_extraction_output_path: "data/feature_extraction_out/output.npy"
+  f32_embeddings: "data/precision_conversion_out/outputf32.npy"
+  f16_embeddings: "data/precision_conversion_out/outputf16.npy"
+  q8_embeddings: "data/precision_conversion_out/outputq8.npy"
+  intra_distances : "data/distance_computation_out/intra_distances.csv"
+  inter_distances : "data/distance_computation_out/inter_distances.csv"
+  embeddings_size: "data/distance_computation_out/embeddings_size.json"
+  metrics: "data/analysis_out/metrics.json"
+output_folders:
+  data_prep_out : "data/data_prep_out/"
+  feature_extraction_out : "data/feature_extraction_out/"
+  precision_conversion_out : "data/precision_conversion_out/"
+  distance_computation_out : "data/distance_computation_out/"
+  analysis_out : "data/analysis_out/"
+  analysis_plots : "data/analysis_out/plots/"
+model:
+
+  model_card : "openai/whisper-tiny"

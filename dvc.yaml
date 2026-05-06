@@ -1,0 +1,69 @@
+stages:
+  data_prep:
+    cmd: pixi run python -m scripts.data_prep
+    deps:
+    - data/ru-fr_interference
+    - scripts/data_prep.py
+    outs:
+    - data/data_prep_out/output.csv
+    params:
+    - data.text_grid_folder
+    - data.data_prep_output_path
+  feature_extraction:
+    cmd: pixi run python -m scripts.feature_extraction
+    deps:
+    - data/ru-fr_interference/
+    - scripts/feature_extraction.py
+    - data/data_prep_out/output.csv
+    outs:
+    - data/feature_extraction_out/output.npy
+  precision_conversion:
+    cmd: pixi run  python -m scripts.precision_conversion
+    deps:
+    - data/feature_extraction_out/output.npy
+    - scripts/precision_conversion.py
+    - data/data_prep_out/output.csv
+    outs:
+    - data/precision_conversion_out/outputf32.npy
+    - data/precision_conversion_out/outputf16.npy
+    - data/precision_conversion_out/outputq8.npy
+    params:
+    - data.q8_embeddings
+    - data.f32_embeddings
+    - data.f16_embeddings
+    - data.feature_extraction_output_path
+    - output_folders.precision_conversion_out
+  distance_computation:
+    cmd: pixi run python -m scripts.distance_computation
+    deps:
+    - data/precision_conversion_out/
+    - scripts/distance_computation.py
+    - data/data_prep_out/output.csv
+    outs:
+    - data/distance_computation_out/intra_distances.csv
+    - data/distance_computation_out/inter_distances.csv
+    - data/distance_computation_out/embeddings_size.json
+    params:
+    - data.q8_embeddings
+    - data.f32_embeddings
+    - data.f16_embeddings
+    - data.feature_extraction_output_path
+    - data.intra_distances
+    - data.inter_distances
+    - output_folders.distance_computation_out
+    
+  analysis:
+    cmd: pixi run python -m scripts.analysis
+    deps:
+    - data/distance_computation_out/
+    - scripts/analysis.py
+    metrics:
+    - data/analysis_out/metrics.json
+    params:
+    - data.intra_distances
+    - data.inter_distances
+    - data.embeddings_size
+    - output_folders.analysis_out
+    - output_folders.analysis_plots
+    plots:
+    

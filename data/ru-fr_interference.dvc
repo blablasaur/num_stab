@@ -1,0 +1,6 @@
+outs:
+- md5: 2f6039d950d6eaa212b26ad51372c2c6.dir
+  size: 738304842
+  nfiles: 5930
+  hash: md5
+  path: ru-fr_interference

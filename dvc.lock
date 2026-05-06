@@ -1,0 +1,144 @@
+schema: '2.0'
+stages:
+  data_prep:
+    cmd: pixi run python -m scripts.data_prep
+    deps:
+    - path: data/ru-fr_interference
+      hash: md5
+      md5: 2f6039d950d6eaa212b26ad51372c2c6.dir
+      size: 738304842
+      nfiles: 5930
+    - path: scripts/data_prep.py
+      hash: md5
+      md5: 0c5f043192f19846a494753d7c2797f6
+      size: 1886
+    params:
+      params.yaml:
+        data.data_prep_output_path: data/data_prep_out/output.csv
+        data.text_grid_folder: 
+          data/ru-fr_interference/ru-fr_interference/2/wav_et_textgrids/FRcorp_textgrids_only
+    outs:
+    - path: data/data_prep_out/output.csv
+      hash: md5
+      md5: 03064922a71cdd843c60a8fffbe31179
+      size: 920831
+  feature_extraction:
+    cmd: pixi run python -m scripts.feature_extraction
+    deps:
+    - path: data/data_prep_out/output.csv
+      hash: md5
+      md5: 03064922a71cdd843c60a8fffbe31179
+      size: 920831
+    - path: data/ru-fr_interference/
+      hash: md5
+      md5: 2f6039d950d6eaa212b26ad51372c2c6.dir
+      size: 738304842
+      nfiles: 5930
+    - path: scripts/feature_extraction.py
+      hash: md5
+      md5: c9030c9f76aed37d9477dd2b7b7afb0d
+      size: 2031
+    outs:
+    - path: data/feature_extraction_out/output.npy
+      hash: md5
+      md5: 268e5497dac10a7ea26f6edabcffb5e4
+      size: 21064832
+  precision_conversion:
+    cmd: pixi run  python -m scripts.precision_conversion
+    deps:
+    - path: data/data_prep_out/output.csv
+      hash: md5
+      md5: 03064922a71cdd843c60a8fffbe31179
+      size: 920831
+    - path: data/feature_extraction_out/output.npy
+      hash: md5
+      md5: 268e5497dac10a7ea26f6edabcffb5e4
+      size: 21064832
+    - path: scripts/precision_conversion.py
+      hash: md5
+      md5: e2ec2fa17f2a0c733b9b1941b6fa92bd
+      size: 974
+    params:
+      params.yaml:
+        data.f16_embeddings: data/precision_conversion_out/outputf16.npy
+        data.f32_embeddings: data/precision_conversion_out/outputf32.npy
+        data.feature_extraction_output_path: 
+          data/feature_extraction_out/output.npy
+        data.q8_embeddings: data/precision_conversion_out/outputq8.npy
+        output_folders.precision_conversion_out: data/precision_conversion_out/
+    outs:
+    - path: data/precision_conversion_out/outputf16.npy
+      hash: md5
+      md5: 640dd221b54c9e8f362d6cc09db1447e
+      size: 5266304
+    - path: data/precision_conversion_out/outputf32.npy
+      hash: md5
+      md5: cfb80d33fdbab4ebbaef601c4c300b13
+      size: 10532480
+    - path: data/precision_conversion_out/outputq8.npy
+      hash: md5
+      md5: cacc097d30584411ff5990a1071dcdd9
+      size: 2633216
+  distance_computation:
+    cmd: pixi run python -m scripts.distance_computation
+    deps:
+    - path: data/data_prep_out/output.csv
+      hash: md5
+      md5: 03064922a71cdd843c60a8fffbe31179
+      size: 920831
+    - path: data/precision_conversion_out/
+      hash: md5
+      md5: 0f90999733f8fe81b6f2c978362aa4f7.dir
+      size: 18432047
+      nfiles: 4
+    - path: scripts/distance_computation.py
+      hash: md5
+      md5: bcf2527041da9aa56b97fc2183a039ed
+      size: 2398
+    params:
+      params.yaml:
+        data.f16_embeddings: data/precision_conversion_out/outputf16.npy
+        data.f32_embeddings: data/precision_conversion_out/outputf32.npy
+        data.feature_extraction_output_path: 
+          data/feature_extraction_out/output.npy
+        data.inter_distances: data/distance_computation_out/inter_distances.csv
+        data.intra_distances: data/distance_computation_out/intra_distances.csv
+        data.q8_embeddings: data/precision_conversion_out/outputq8.npy
+        output_folders.distance_computation_out: data/distance_computation_out/
+    outs:
+    - path: data/distance_computation_out/embeddings_size.json
+      hash: md5
+      md5: bd3a7801a3a2ee1a5665164348e73dbc
+      size: 25
+    - path: data/distance_computation_out/inter_distances.csv
+      hash: md5
+      md5: 715fb098095648aa792a39d4579f9d6d
+      size: 4453
+    - path: data/distance_computation_out/intra_distances.csv
+      hash: md5
+      md5: 6db6de5bafd4adeeff8cb0b8c5f3d9a1
+      size: 72802
+  analysis:
+    cmd: pixi run python -m scripts.analysis
+    deps:
+    - path: data/distance_computation_out/
+      hash: md5
+      md5: e2ac2a4a7390cb6b56acaa2c8ab4e7d9.dir
+      size: 77347
+      nfiles: 4
+    - path: scripts/analysis.py
+      hash: md5
+      md5: 205661fc21f0fdf19e2180ad48be8ab2
+      size: 1981
+    params:
+      params.yaml:
+        data.embeddings_size: data/distance_computation_out/embeddings_size.json
+        data.inter_distances: data/distance_computation_out/inter_distances.csv
+        data.intra_distances: data/distance_computation_out/intra_distances.csv
+        output_folders.analysis_out: data/analysis_out/
+        output_folders.analysis_plots: data/analysis_out/plots/
+    outs:
+    - path: data/analysis_out/metrics.json
+      hash: md5
+      md5: 75e48e3b888bfa712686470ea9064471
+      size: 708
