@@ -128,17 +128,22 @@ stages:
       nfiles: 4
     - path: scripts/analysis.py
       hash: md5
-      md5: 205661fc21f0fdf19e2180ad48be8ab2
-      size: 1981
+      md5: daddfce818f8b601c2b994464e274cdb
+      size: 3265
     params:
       params.yaml:
         data.embeddings_size: data/distance_computation_out/embeddings_size.json
         data.inter_distances: data/distance_computation_out/inter_distances.csv
         data.intra_distances: data/distance_computation_out/intra_distances.csv
-        output_folders.analysis_out: data/analysis_out/
+        output_folders.analysis_metrics: data/analysis_out/metrics/
         output_folders.analysis_plots: data/analysis_out/plots/
     outs:
-    - path: data/analysis_out/metrics.json
+    - path: data/analysis_out//metrics/metrics.json
       hash: md5
       md5: 75e48e3b888bfa712686470ea9064471
       size: 708
+    - path: data/analysis_out/plots/
+      hash: md5
+      md5: 6cd233f3c96e40c083b12c7d1502d77d.dir
+      size: 165517
+      nfiles: 3

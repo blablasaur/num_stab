@@ -58,12 +58,12 @@ stages:
     - data/distance_computation_out/
     - scripts/analysis.py
     metrics:
-    - data/analysis_out/metrics.json
+    - data/analysis_out//metrics/metrics.json
     params:
     - data.intra_distances
     - data.inter_distances
     - data.embeddings_size
-    - output_folders.analysis_out
+    - output_folders.analysis_metrics
     - output_folders.analysis_plots
-    plots:
-    
+    outs:
+    - data/analysis_out/plots/

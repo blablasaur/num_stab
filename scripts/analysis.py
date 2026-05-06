@@ -42,8 +42,8 @@ metrics_dict = {col :  {
     "disk_usage": EMBEDDINGS_SIZE * bytes[col] / 1e6 # in megabytes (we have 2633088 embeddings in total)
 } for col in ["f64","f32","f16","q8"]}
 
-if not Path(params["output_folders"]["analysis_out"]).exists():
-    Path(params["output_folders"]["analysis_out"]).mkdir(parents=True)
+if not Path(params["output_folders"]["analysis_metrics"]).exists():
+    Path(params["output_folders"]["analysis_metrics"]).mkdir(parents=True)
 
 with open(Path(params["data"]["metrics"]).as_posix(),"w") as f:
     json.dump(metrics_dict,f)
@@ -55,4 +55,38 @@ if not Path(params["output_folders"]["analysis_plots"]).exists():
     Path(params["output_folders"]["analysis_plots"]).mkdir(parents=True)
 
 sns.kdeplot(data=inter_distances[[col for col in inter_distances.columns if "time" not in col ]], multiple="stack")
-plt.show()
+
+
+
+#DTYPE COMPARISON PLOTS
+#InTRA 
+ax = sns.kdeplot(data=intra_distances[[col for col in intra_distances.columns if "time" not in col ]], multiple="layer",fill=True)
+ax.set_title("Intra Distances for different dtypes")
+ax.set_xlabel("Cosine distance")
+ax.get_figure().savefig(Path(params["output_folders"]["analysis_plots"]).joinpath("intra_distances_kde.png"))
+plt.close()
+ax = sns.kdeplot(data=inter_distances[[col for col in inter_distances.columns if "time" not in col ]], multiple="layer",fill=True)
+ax.set_xlabel("Cosine distance")
+ax.set_title("Inter Distances for different dtypes")
+ax.get_figure().savefig(Path(params["output_folders"]["analysis_plots"]).joinpath("inter_distances_kde.png"))
+plt.close()
+
+
+#INTER vs INTRA PLOTS for each dtype
+
+
+fig, axes = plt.subplots(2, 2, figsize=(14, 10), sharey=True)
+dtypes = ["f64", "f32", "f16", "q8"]
+
+for ax, dtype in zip(axes.flat, dtypes):
+    sns.violinplot(data=distances,x=dtype,hue="type",fill=True,ax=ax)
+    ax.set_title(dtype)
+    ax.set_xlabel("Cosine distance")
+
+fig.suptitle("Inter/Intra comparisons for each dtype", fontsize=16)
+fig.tight_layout(rect=[0, 0, 1, 0.96])
+fig.savefig(Path(params["output_folders"]["analysis_plots"]).joinpath("inter_intra_comparison.png"))
+
+
+
+

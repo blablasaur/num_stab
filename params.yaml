@@ -8,13 +8,13 @@ data:
   intra_distances : "data/distance_computation_out/intra_distances.csv"
   inter_distances : "data/distance_computation_out/inter_distances.csv"
   embeddings_size: "data/distance_computation_out/embeddings_size.json"
-  metrics: "data/analysis_out/metrics.json"
+  metrics: "data/analysis_out/metrics/metrics.json"
 output_folders:
   data_prep_out : "data/data_prep_out/"
   feature_extraction_out : "data/feature_extraction_out/"
   precision_conversion_out : "data/precision_conversion_out/"
   distance_computation_out : "data/distance_computation_out/"
-  analysis_out : "data/analysis_out/"
+  analysis_metrics : "data/analysis_out/metrics/"
   analysis_plots : "data/analysis_out/plots/"
 model:
 
